@@ -31,7 +31,7 @@ export function Projects() {
           </div>
 
           <div class="project-card rounded-xl overflow-hidden shadow-lg border border-gray-500/30 bg-gray-500/5 backdrop-blur-sm">
-            <img src="${assets.controlFin}" alt="Projeto 3" class="w-full h-56 object-cover">
+            <img src="${assets.ControlFinHome1}" alt="Projeto 3" class="w-full h-56 object-cover">
             <div class="p-6">
               <h3 class="text-xl font-bold mb-2 text-current">Gestão Financeira</h3>
               <p class="opacity-70 mb-4 text-sm">FastApi + Neon com dashboards interativos.</p>
@@ -97,14 +97,20 @@ export function Projects() {
           </div>
         </div>
 
-        <div id="project-expand-3" class="project-expand-container hidden mt-10 p-6 rounded-2xl border border-gray-500/30 bg-gray-500/5">
+        <div id="project-expand-3" class="project-expand-container hidden mt-10 p-6 rounded-2xl border border-gray-500/30 bg-gray-500/5 overflow-y-auto max-h-[120vh]">
           <div class="project-expand-content space-y-6 text-center">
             <a href="https://controlfin-orcin.vercel.app/login" target="_blank">
-              <img src="${assets.controlFin}" class="w-full rounded-xl shadow-lg">
+              <img src="${assets.ControlFinHome1}" class="w-full rounded-xl shadow-lg">
+              <img src="${assets.ControlFinHome2}" class="w-full rounded-xl shadow-lg">
+              <img src="${assets.ControlFinHome3}" class="w-full rounded-xl shadow-lg">
               <div class="flex gap-4 justify-center mt-6">
                  <img src="${assets.controlFinMobileLogin}" class="w-1/3 max-w-[200px] rounded-xl shadow-xl">
                  <img src="${assets.controlFinMobileMenu}" class="w-1/3 max-w-[200px] rounded-xl shadow-xl">
               </div>
+              <img src="${assets.ControlFinCarteira}" class="w-full rounded-xl shadow-lg">
+              <img src="${assets.ControlFinBalanco}" class="w-full rounded-xl shadow-lg">
+              <img src="${assets.ControlFinDividas}" class="w-full rounded-xl shadow-lg">
+              <img src="${assets.ControlFinCartoes}" class="w-full rounded-xl shadow-lg">
               <h3 class="text-2xl font-bold text-current mt-6">Plataforma de Gestão Financeira</h3>
               <p class="opacity-80">Backend robusto em Python com análise de dados e gráficos interativos.</p>
             </a>
