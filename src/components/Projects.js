@@ -99,7 +99,7 @@ export function Projects() {
 
         <div id="project-expand-3" class="project-expand-container hidden mt-10 p-6 rounded-2xl border border-gray-500/30 bg-gray-500/5 overflow-y-auto max-h-[120vh]">
           <div class="project-expand-content space-y-6 text-center">
-            <a href="https://controlfin-orcin.vercel.app/login" target="_blank">
+            <a href="https://control-fin-supabase.vercel.app/login" target="_blank">
               <img src="${assets.ControlFinHome1}" class="w-full rounded-xl shadow-lg">
               <img src="${assets.ControlFinHome2}" class="w-full rounded-xl shadow-lg">
               <img src="${assets.ControlFinHome3}" class="w-full rounded-xl shadow-lg">
