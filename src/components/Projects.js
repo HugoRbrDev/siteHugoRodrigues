@@ -1,123 +1,85 @@
-// 1. Importação dinâmica de todas as imagens da pasta assets
+import { icon } from "./icons.js";
+import { projects, fieldFirst } from "../content.js";
+
+// Importa todas as imagens de assets como URLs (o carregamento real é lazy).
 const images = import.meta.glob("../assets/*.{png,jpg,jpeg,svg}", {
   eager: true,
+  import: "default",
 });
-
-// 2. Organização das imagens em um objeto acessível
-const assets = Object.fromEntries(
-  Object.entries(images).map(([path, module]) => {
-    const name = path.replace(/^.*[\\\/]/, "").replace(/\.[^/.]+$/, "");
-    return [name, module.default || module];
-  }),
+export const assets = Object.fromEntries(
+  Object.entries(images).map(([path, url]) => [path.replace(/^.*\//, "").replace(/\.[^.]+$/, ""), url]),
 );
 
-console.log("Nomes de imagens detectados:", Object.keys(assets));
+const chips = (list) =>
+  `<ul class="flex flex-wrap gap-2">${list.map((s) => `<li class="chip">${s}</li>`).join("")}</ul>`;
+
+const linkBtn = (p, cls = "btn-ghost") =>
+  p.link
+    ? `<a href="${p.link}" target="_blank" rel="noopener noreferrer" class="${cls}">${p.linkLabel} ${icon("arrow", "w-4 h-4")}</a>`
+    : "";
+
+const galleryBtn = (p) =>
+  p.images.length
+    ? `<button type="button" class="btn-ghost" data-gallery="${p.id}">${icon("images", "w-4 h-4")} Ver telas (${p.images.length})</button>`
+    : "";
+
+const platformBadge = `<span class="platform-badge" title="Acesso pelo computador e pelo celular">${icon("monitor", "w-3.5 h-3.5")}${icon("smartphone", "w-3.5 h-3.5")} Web + Mobile</span>`;
+
+function FieldFirst() {
+  return `
+    <div class="mt-10 flex flex-col gap-5 rounded-2xl border border-line bg-soft p-6 sm:flex-row sm:items-center sm:p-8">
+      <div class="flex shrink-0 gap-2">
+        <div class="icon-badge">${icon("monitor")}</div>
+        <div class="icon-badge">${icon("smartphone")}</div>
+      </div>
+      <div>
+        <h3 class="font-semibold text-ink">${fieldFirst.title}</h3>
+        <p class="mt-1 text-muted">${fieldFirst.text}</p>
+      </div>
+    </div>`;
+}
+
+function Card(p) {
+  return `
+    <article class="card !p-0 flex flex-col overflow-hidden">
+      <button type="button" class="project-cover" data-gallery="${p.id}" aria-label="Ver telas de ${p.title}">
+        <img src="${assets[p.cover]}" alt="Tela do projeto ${p.title}" loading="lazy" class="h-48 w-full object-cover object-top transition duration-500">
+      </button>
+      <div class="flex flex-1 flex-col p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="eyebrow">${p.tag}</p>
+          ${p.mobile ? platformBadge : ""}
+        </div>
+        <h3 class="mt-1 text-lg font-semibold text-ink">${p.title}</h3>
+        <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">${p.summary}</p>
+        <div class="mt-4">${chips(p.stack)}</div>
+        <div class="mt-5 flex flex-wrap gap-2 text-sm">${galleryBtn(p)}${linkBtn(p)}</div>
+      </div>
+    </article>
+  `;
+}
 
 export function Projects() {
   return `
-    <section id="projetos" class="section py-12 transition-colors duration-500">
-      <div class="content-container px-4 max-w-7xl mx-auto">
-        <h2 class="section-title text-4xl font-bold mb-12 text-center text-current">Projetos</h2>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          
-          <div class="project-card rounded-xl overflow-hidden shadow-lg border border-gray-500/30 bg-gray-500/5 backdrop-blur-sm">
-            <img src="${assets.controlServiceLogin || assets.controlFinLogin}" alt="Projeto 2" class="w-full h-56 object-cover">
-            <div class="p-6">
-              <h3 class="text-xl font-bold mb-2 text-current">Sistema de Clínicas</h3>
-              <p class="opacity-70 mb-4 text-sm">NextJs + Supabase com múltiplos níveis de acesso.</p>
-              <button class="project-toggle-btn text-blue-500 font-bold cursor-pointer" data-project="2">Ver Detalhes →</button>
-            </div>
-          </div>
-
-          <div class="project-card rounded-xl overflow-hidden shadow-lg border border-gray-500/30 bg-gray-500/5 backdrop-blur-sm">
-            <img src="${assets.ControlFinHome1}" alt="Projeto 3" class="w-full h-56 object-cover">
-            <div class="p-6">
-              <h3 class="text-xl font-bold mb-2 text-current">Gestão Financeira</h3>
-              <p class="opacity-70 mb-4 text-sm">FastApi + Neon com dashboards interativos.</p>
-              <button class="project-toggle-btn text-blue-500 font-bold cursor-pointer" data-project="3">Ver Detalhes →</button>
-            </div>
-          </div>
-
-          <div class="project-card rounded-xl overflow-hidden shadow-lg border border-gray-500/30 bg-gray-500/5 backdrop-blur-sm">
-            <img src="${assets.baseDadosCelular}" alt="Projeto 1" class="w-full h-56 object-cover">
-            <div class="p-6">
-              <h3 class="text-xl font-bold mb-2 text-current">Gestão Hídrica</h3>
-              <p class="opacity-70 mb-4 text-sm">Automação de leitura de poços e relatórios.</p>
-              <button class="project-toggle-btn text-blue-500 font-bold cursor-pointer" data-project="1">Ver Detalhes →</button>
-            </div>
-          </div>
-
-        </div>
-
-        <div id="project-expand-1" class="project-expand-container hidden mt-10 p-6 rounded-2xl border border-gray-500/30 bg-gray-500/5">
-          <div class="project-expand-content space-y-6 text-center">
-            <img src="${assets.baseDadosCelular}" class="w-full rounded-lg shadow-md">
-            <img src="${assets.appscript}" class="w-full rounded-lg shadow-md">
-            <h3 class="text-2xl font-bold text-current">Automação de Gestão Hídrica</h3>
-            <p class="opacity-80 max-w-2xl mx-auto">Digitalização completa utilizando AppSheet e scripts de automação para Google Sheets.</p>
-          </div>
-        </div>
-
-        <div id="project-expand-2" class="project-expand-container hidden mt-10 p-6 rounded-2xl border border-gray-500/30 bg-gray-500/5 overflow-y-auto max-h-[120vh]">
-          <div class="project-expand-content space-y-8">
-            <a href="https://control-service.vercel.app/" target="_blank" class="block">
-              
-              <div class="space-y-6">
-                <img src="${assets.controlServiceHomeAdmin}" class="w-full rounded-xl shadow-lg border border-gray-500/20" alt="controlServiceHomeAdmin">
-                <img src="${assets.controlServiceFinanceiro1}" class="w-full rounded-xl shadow-lg border border-gray-500/20" alt="controlServiceFinanceiro1">
-                <img src="${assets.controlServiceFinanceiro2}" class="w-full rounded-xl shadow-lg border border-gray-500/20" alt="controlServiceFinanceiro2">
-                <img src="${assets.controlServiceLogin}" class="w-full rounded-xl shadow-lg border border-gray-500/20" alt="controlServiceLogin">
-                <img src="${assets.controlServiceNoticias}" class="w-full rounded-xl shadow-lg border border-gray-500/20" alt="controlServiceNoticias">
-                <img src="${assets.controlServiceStakeholders}" class="w-full rounded-xl shadow-lg border border-gray-500/20" alt="controlServiceStakeholders">
-              </div>
-
-              <div class="space-y-6 pt-4">
-                <h4 class="text-lg font-semibold text-current">Visualizações Mobile</h4>
-                <div class="grid grid-cols-2 gap-4 justify-center">
-                  <img src="${assets.controlServiceMobilePerfil}" class="w-full max-w-[260px] rounded-2xl border-2 border-gray-500/50 shadow-2xl mx-auto">
-                  <img src="${assets.controlServiceMobileHome}" class="w-full max-w-[260px] rounded-2xl border-2 border-gray-500/50 shadow-2xl mx-auto">
-                </div>
-                <div class="grid grid-cols-2 gap-4 justify-center">
-                  <img src="${assets.controlServiceMobileFinanceiro1}" class="w-full max-w-[260px] rounded-2xl border-2 border-gray-500/50 shadow-2xl mx-auto">
-                  <img src="${assets.controlServiceMobileFinanceiro2}" class="w-full max-w-[260px] rounded-2xl border-2 border-gray-500/50 shadow-2xl mx-auto">
-                </div>
-                <div class="grid grid-cols-2 gap-4 justify-center">
-                  <img src="${assets.controlServiceMobileStakeholders}" class="w-full max-w-[260px] rounded-2xl border-2 border-gray-500/50 shadow-2xl mx-auto">
-                  <img src="${assets.controlServiceMobileFinanceiro1}" class="w-full max-w-[260px] rounded-2xl border-2 border-gray-500/50 shadow-2xl mx-auto">
-                </div>
-              </div>
-
-              <div class="text-center pt-6 border-t border-gray-500/30">
-                <h3 class="text-3xl font-bold text-current mb-4">Sistema de Gerenciamento de Clínicas</h3>
-                <p class="opacity-80 max-w-3xl mx-auto">Portal completo para médicos, pacientes e administradores.</p>
-                <p class="text-blue-500 font-bold mt-4">Visitar Projeto Oficial ↗</p>
-              </div>
-            </a>
-          </div>
-        </div>
-
-        <div id="project-expand-3" class="project-expand-container hidden mt-10 p-6 rounded-2xl border border-gray-500/30 bg-gray-500/5 overflow-y-auto max-h-[120vh]">
-          <div class="project-expand-content space-y-6 text-center">
-            <a href="https://control-fin-supabase.vercel.app/login" target="_blank">
-              <img src="${assets.ControlFinHome1}" class="w-full rounded-xl shadow-lg">
-              <img src="${assets.ControlFinHome2}" class="w-full rounded-xl shadow-lg">
-              <img src="${assets.ControlFinHome3}" class="w-full rounded-xl shadow-lg">
-              <div class="flex gap-4 justify-center mt-6">
-                 <img src="${assets.controlFinMobileLogin}" class="w-1/3 max-w-[200px] rounded-xl shadow-xl">
-                 <img src="${assets.controlFinMobileMenu}" class="w-1/3 max-w-[200px] rounded-xl shadow-xl">
-              </div>
-              <img src="${assets.ControlFinCarteira}" class="w-full rounded-xl shadow-lg">
-              <img src="${assets.ControlFinBalanco}" class="w-full rounded-xl shadow-lg">
-              <img src="${assets.ControlFinDividas}" class="w-full rounded-xl shadow-lg">
-              <img src="${assets.ControlFinCartoes}" class="w-full rounded-xl shadow-lg">
-              <h3 class="text-2xl font-bold text-current mt-6">Plataforma de Gestão Financeira</h3>
-              <p class="opacity-80">Backend robusto em Python com análise de dados e gráficos interativos.</p>
-            </a>
-          </div>
-        </div>
-
+    <section id="projetos" class="section">
+      <div class="container-page">
+        <p class="eyebrow">Projetos</p>
+        <h2 class="section-title">Soluções diferentes, a mesma lógica: dados que viram decisão</h2>
+        <p class="mt-4 max-w-2xl text-lg text-muted">
+          Além da fiscalização, desenvolvo soluções próprias para áreas bem diferentes — obras, varejo,
+          finanças e saúde —, sempre de ponta a ponta: do modelo de dados ao painel que responde perguntas de negócio.
+        </p>
+        ${FieldFirst()}
+        <div class="mt-8 grid gap-6 md:grid-cols-2">${projects.map(Card).join("")}</div>
       </div>
+
+      <dialog id="gallery" class="gallery-dialog" aria-label="Galeria de telas">
+        <div class="flex items-center justify-between border-b border-line px-5 py-3">
+          <h3 id="gallery-title" class="font-semibold text-ink"></h3>
+          <button type="button" class="icon-btn" data-close aria-label="Fechar">${icon("close")}</button>
+        </div>
+        <div id="gallery-body" class="gallery-body space-y-5 overflow-y-auto bg-soft p-5"></div>
+      </dialog>
     </section>
   `;
 }

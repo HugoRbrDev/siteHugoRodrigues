@@ -1,150 +1,100 @@
 import "./style.css";
-import "./App.js";
+import { renderApp } from "./App.js";
+import { projects } from "./content.js";
+import { assets } from "./components/Projects.js";
 
-// Aguardar um momento para garantir que o HTML foi renderizado
-setTimeout(() => {
-  initNavigation();
-}, 100);
+renderApp(document.getElementById("app"));
 
-function initNavigation() {
-  // Smooth scroll para navegação
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute("href"));
-      if (target) {
-        target.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-        // Fechar menu mobile após clicar
-        const menu = document.getElementById("mobile-menu");
-        const sidebar = document.getElementById("sidebar");
-        if (menu && sidebar) {
-          sidebar.classList.add("-translate-x-full");
-          menu.classList.remove("active");
-        }
-      }
-    });
+initTheme();
+initMenu();
+initScrollSpy();
+initGallery();
+initCvButton();
+
+// Tema: segue o sistema por padrão; a escolha manual fica salva.
+function initTheme() {
+  const root = document.documentElement;
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    const dark = !root.classList.contains("dark");
+    root.classList.toggle("dark", dark);
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {}
   });
+}
 
-  // Toggle menu mobile
-  const menuButton = document.getElementById("menu-button");
-  const sidebar = document.getElementById("sidebar");
+function initMenu() {
+  const button = document.getElementById("menu-button");
   const menu = document.getElementById("mobile-menu");
+  const setOpen = (open) => {
+    menu.classList.toggle("hidden", !open);
+    button.setAttribute("aria-expanded", String(open));
+    button.querySelector(".menu-open").classList.toggle("hidden", open);
+    button.querySelector(".menu-close").classList.toggle("hidden", !open);
+  };
+  button?.addEventListener("click", () => setOpen(menu.classList.contains("hidden")));
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
 
-  if (menuButton && sidebar && menu) {
-    menuButton.addEventListener("click", () => {
-      sidebar.classList.toggle("-translate-x-full");
-      menu.classList.toggle("active");
-    });
-  }
-
-  // Fechar menu ao clicar fora (mobile)
-  document.addEventListener("click", (e) => {
-    if (window.innerWidth < 768) {
-      if (
-        sidebar &&
-        !sidebar.contains(e.target) &&
-        menuButton &&
-        !menuButton.contains(e.target)
-      ) {
-        sidebar.classList.add("-translate-x-full");
-        menu.classList.remove("active");
-      }
-    }
-  });
-
-  // Highlight seção ativa no scroll
-  const sections = document.querySelectorAll("section[id]");
-  const navLinks = document.querySelectorAll(".nav-link");
-
-  window.addEventListener("scroll", () => {
-    let current = "";
-
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop;
-      if (window.pageYOffset >= sectionTop - 200) {
-        current = section.getAttribute("id");
-      }
-    });
-
-    navLinks.forEach((link) => {
-      link.classList.remove("active");
-      if (link.getAttribute("href") === `#${current}`) {
-        link.classList.add("active");
-      }
-    });
-  });
-
-  // Toggle projetos expansíveis
-  setTimeout(() => {
-    initProjectExpansion();
-  }, 200);
+  const topbar = document.getElementById("topbar");
+  const onScroll = () => topbar.classList.toggle("is-scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 }
 
-function initProjectExpansion() {
-  const toggleButtons = document.querySelectorAll(".project-toggle-btn");
+// Destaca no menu a seção visível.
+function initScrollSpy() {
+  const links = document.querySelectorAll(".nav-link");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((l) =>
+          l.classList.toggle("active", l.getAttribute("href") === `#${entry.target.id}`),
+        );
+      });
+    },
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  document.querySelectorAll("main section[id]").forEach((s) => observer.observe(s));
+}
 
-  toggleButtons.forEach((button) => {
-    button.addEventListener("click", function (e) {
-      e.preventDefault();
-      const projectId = this.getAttribute("data-project");
-      const expandContainer = document.getElementById(
-        `project-expand-${projectId}`
-      );
+// Galeria de telas dos projetos (modal). Imagens só são baixadas ao abrir.
+function initGallery() {
+  const dialog = document.getElementById("gallery");
+  const title = document.getElementById("gallery-title");
+  const body = document.getElementById("gallery-body");
+  if (!dialog) return;
 
-      if (expandContainer) {
-        const isActive = expandContainer.classList.contains("active");
-
-        // Fechar todos os outros projetos
-        document
-          .querySelectorAll(".project-expand-container")
-          .forEach((container) => {
-            if (container !== expandContainer) {
-              container.classList.remove("active");
-              container.classList.add("hidden");
-            }
-          });
-
-        // Toggle do projeto atual
-        if (isActive) {
-          expandContainer.classList.remove("active");
-          setTimeout(() => {
-            expandContainer.classList.add("hidden");
-          }, 500); // Aguardar animação terminar
-        } else {
-          expandContainer.classList.remove("hidden");
-          // Pequeno delay para garantir que o elemento está visível antes da animação
-          setTimeout(() => {
-            expandContainer.classList.add("active");
-          }, 10);
-
-          // Scroll suave para a área expandida
-          setTimeout(() => {
-            expandContainer.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            });
-          }, 250);
-        }
-      }
+  document.querySelectorAll("[data-gallery]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const project = projects.find((p) => p.id === btn.dataset.gallery);
+      if (!project) return;
+      title.textContent = project.title;
+      body.innerHTML = project.images
+        .map(
+          (name) => `
+          <img src="${assets[name]}" alt="Tela de ${project.title}" decoding="async" class="mx-auto block h-auto max-h-[80vh] w-auto max-w-full rounded-lg border border-line shadow-sm">`,
+        )
+        .join("");
+      dialog.showModal();
+      body.scrollTop = 0;
     });
   });
-}
-// Botão Tema claro/escuro
-setTimeout(() => {
-  const themeBtn = document.getElementById("theme-toggle");
-  const html = document.documentElement;
 
-  // Inicializa
-  html.classList.add(localStorage.getItem("theme") || "light-mode");
-
-  themeBtn?.addEventListener("click", () => {
-    const isDark = html.classList.contains("light-mode");
-    const newTheme = isDark ? "root" : "light-mode";
-    html.classList.remove("light-mode", "root");
-    html.classList.add(newTheme);
-    localStorage.setItem("theme", newTheme);
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
   });
-}, 200);
+}
+
+// Esconde o botão "Baixar currículo" se o PDF ainda não existir em /public.
+function initCvButton() {
+  const btn = document.getElementById("cv-button");
+  if (!btn) return;
+  fetch(btn.getAttribute("href"), { method: "HEAD" })
+    .then((r) => {
+      const type = r.headers.get("content-type") || "";
+      if (!r.ok || !type.includes("pdf")) btn.remove();
+    })
+    .catch(() => btn.remove());
+}

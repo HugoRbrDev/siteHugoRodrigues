@@ -12,12 +12,12 @@ Site de currículo pessoal desenvolvido com HTML, CSS, JavaScript, Tailwind CSS 
 
 ## 📋 Funcionalidades
 
-- ✅ Design responsivo (mobile-first)
-- ✅ Barra de navegação lateral (desktop) / Menu hambúrguer (mobile)
-- ✅ Scroll suave entre seções
-- ✅ Seções: Sobre Mim, Formações, Experiência, Certificados, Competências, Projetos
-- ✅ Hero section com imagem de fundo e efeito fade
-- ✅ Rodapé com links sociais (LinkedIn, WhatsApp, GitHub)
+- ✅ Posicionamento para vagas de BI e Dados (hero, case de BI em destaque, timeline)
+- ✅ Todo o conteúdo em `src/content.js` — edite textos sem mexer no layout
+- ✅ Tema claro/escuro (segue o sistema; escolha manual fica salva)
+- ✅ Galeria de telas dos projetos em modal, com carregamento sob demanda
+- ✅ Botão "Baixar currículo" aparece automaticamente ao colocar `public/curriculo-hugo-rodrigues.pdf`
+- ✅ Responsivo, com menu mobile acessível
 
 ## 🛠️ Instalação
 

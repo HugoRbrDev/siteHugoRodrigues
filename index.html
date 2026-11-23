@@ -3,8 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hugo Rodrigues</title>
+    <title>Hugo Rodrigues · Fiscal de Obras, Dados & BI</title>
+    <meta
+      name="description"
+      content="Hugo Rodrigues — fiscal de obras sênior a serviço da Vale, economista e profissional de dados. Fiscalização, cronograma e medições com SQL, Power BI e Python. Cursando BI na PUC."
+    />
+    <meta property="og:title" content="Hugo Rodrigues · Fiscal de Obras, Dados & BI" />
+    <meta
+      property="og:description"
+      content="Fiscal de obras e economista com perfil técnico que transforma dados de campo em decisão."
+    />
+    <meta property="og:type" content="profile" />
+    <meta name="theme-color" content="#1d4ed8" />
     <link rel="icon" type="image/png" href="/src/assets/logo-hr.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Aplica o tema antes de renderizar, para não piscar.
+      try {
+        const saved = localStorage.getItem("theme");
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) document.documentElement.classList.add("dark");
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="app"></div>
