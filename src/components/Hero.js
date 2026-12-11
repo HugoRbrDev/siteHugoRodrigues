@@ -37,14 +37,6 @@ export function Hero() {
           <div class="hero-photo-frame">
             <img src="${fotoPerfil}" alt="Foto de ${profile.name}" class="aspect-square w-full rounded-2xl object-cover" width="400" height="400">
           </div>
-          <div class="hero-kpi -left-4 bottom-10 flex-col !items-start !gap-0 sm:-left-10">
-            <span class="text-xs text-muted">Stack de dados</span>
-            <span class="font-semibold text-ink">SQL · Power BI · Python</span>
-          </div>
-          <div class="hero-kpi -right-2 top-8 sm:-right-8">
-            ${icon("chart", "w-5 h-5 text-accent")}
-            <span class="font-semibold text-ink">Campo → Dados → Decisão</span>
-          </div>
         </div>
       </div>
     </section>
