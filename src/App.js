@@ -9,6 +9,12 @@ import { Contact, Footer } from "./components/Footer.js";
 
 export function renderApp(root) {
   root.innerHTML = `
+    <div class="bg-scene" aria-hidden="true">
+      <div class="bg-blob bg-blob-a"></div>
+      <div class="bg-blob bg-blob-b"></div>
+      <div class="bg-blob bg-blob-c"></div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
     ${Nav()}
     <main>
       ${Hero()}

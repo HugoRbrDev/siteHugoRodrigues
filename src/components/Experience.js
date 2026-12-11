@@ -22,7 +22,7 @@ export function Experience() {
     .join("");
 
   return `
-    <section id="experiencia" class="section bg-soft">
+    <section id="experiencia" class="section section-soft">
       <div class="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
         <div>
           <p class="eyebrow">Experiência</p>

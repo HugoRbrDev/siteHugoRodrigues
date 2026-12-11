@@ -14,7 +14,7 @@ export function Skills() {
     .join("");
 
   return `
-    <section id="competencias" class="section bg-soft">
+    <section id="competencias" class="section section-soft">
       <div class="container-page">
         <p class="eyebrow">Competências</p>
         <h2 class="section-title">Ferramentas que uso para chegar à resposta</h2>

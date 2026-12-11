@@ -8,6 +8,8 @@ renderApp(document.getElementById("app"));
 initTheme();
 initMenu();
 initScrollSpy();
+initScrollProgress();
+initReveal();
 initGallery();
 initCvButton();
 
@@ -41,13 +43,14 @@ function initMenu() {
   onScroll();
 }
 
-// Destaca no menu a seção visível.
+// Destaca no menu a seção visível e troca a paleta do fundo para a dela.
 function initScrollSpy() {
   const links = document.querySelectorAll(".nav-link");
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+        document.documentElement.dataset.scene = entry.target.id;
         links.forEach((l) =>
           l.classList.toggle("active", l.getAttribute("href") === `#${entry.target.id}`),
         );
@@ -56,6 +59,54 @@ function initScrollSpy() {
     { rootMargin: "-45% 0px -50% 0px" },
   );
   document.querySelectorAll("main section[id]").forEach((s) => observer.observe(s));
+}
+
+// Publica o quanto da página já foi rolado (0 a 1) em --scroll: move o fundo e enche a barra de progresso.
+function initScrollProgress() {
+  const root = document.documentElement;
+  let ticking = false;
+  const update = () => {
+    const max = root.scrollHeight - window.innerHeight;
+    root.style.setProperty("--scroll", max > 0 ? (window.scrollY / max).toFixed(4) : "0");
+    ticking = false;
+  };
+  const request = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  update();
+}
+
+// Faz títulos, cartões e itens da linha do tempo surgirem ao entrar na tela, em cascata.
+function initReveal() {
+  const targets = [
+    ...document.querySelectorAll(
+      "main section:not(#inicio) :is(.eyebrow, .section-title, .card, .timeline-item, .contact-card)",
+    ),
+  ].filter((el) => !el.parentElement.closest(".card"));
+
+  targets.forEach((el) => {
+    const siblings = [...el.parentElement.children].filter((c) => targets.includes(c));
+    const index = Math.min(siblings.indexOf(el), 5);
+    el.style.setProperty("--reveal-delay", `${index * 90}ms`);
+    el.classList.add("reveal");
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+  targets.forEach((el) => observer.observe(el));
 }
 
 // Galeria de telas dos projetos (modal). Imagens só são baixadas ao abrir.
